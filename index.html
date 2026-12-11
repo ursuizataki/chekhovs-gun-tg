@@ -2,91 +2,17 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Chekhov’s Gun</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; font: 17px/1.4 -apple-system, system-ui, sans-serif;
-         background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #000);
-         display: flex; min-height: 100vh; align-items: center; justify-content: center; }
-  main { width: min(360px, 86vw); text-align: center; }
-  h1 { font-size: 22px; margin: 0 0 6px; }
-  p { margin: 0 0 22px; opacity: .6; font-size: 15px; }
-  button { width: 100%; padding: 14px; margin-bottom: 10px; border-radius: 12px; font: inherit; font-weight: 600;
-           border: 1px solid currentColor; background: transparent; color: inherit; }
-  button.main { background: var(--tg-theme-text-color, #000); color: var(--tg-theme-bg-color, #fff); }
-  #log { margin-top: 18px; font-size: 13px; opacity: .7; white-space: pre-wrap; text-align: left; word-break: break-word; }
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<main>
-  <h1>Chekhov’s Gun</h1>
-  <p id="state">Проба входа через iCloud</p>
-  <button class="main" id="signin">Войти через Apple</button>
-  <button id="popup">Войти в отдельном окне</button>
-  <button id="signout" hidden>Выйти</button>
-  <div id="log"></div>
-</main>
-<script>
-const TOKEN = "02344a6a7b8457d58e93bd81d76b1eba9c2952039920e48db21d5a1a938872f6";
-const BASE = "https://api.apple-cloudkit.com/database/1/iCloud.com.bordeniuc.kadr/production";
-const KEY = "ckSession";
-const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-const $ = id => document.getElementById(id);
-const log = t => { $("log").textContent += t + "\n"; };
-log("Среда: " + (tg && tg.platform && tg.platform !== "unknown" ? "Telegram · " + tg.platform + " · " + tg.version : "обычный браузер"));
-
-function url(path, session) {
-  let u = BASE + path + "?ckAPIToken=" + TOKEN;
-  if (session) u += "&ckWebAuthToken=" + encodeURIComponent(session);
-  return u;
-}
-async function call(path, body) {
-  const session = localStorage.getItem(KEY);
-  const r = await fetch(url(path, session), body ? { method: "POST", body: JSON.stringify(body) } : {});
-  const j = await r.json().catch(() => ({}));
-  if (j.ckWebAuthToken) localStorage.setItem(KEY, j.ckWebAuthToken);
-  return { status: r.status, json: j };
-}
-async function check() {
-  const r = await call("/public/users/caller");
-  if (r.status === 200) {
-    $("state").textContent = "Вход выполнен";
-    $("signin").hidden = $("popup").hidden = true; $("signout").hidden = false;
-    const z = await call("/private/zones/list");
-    log("iCloud отвечает: зон — " + ((z.json.zones || []).length) + " (код " + z.status + ")");
-    return null;
-  }
-  localStorage.removeItem(KEY);
-  log("Нужен вход (код " + r.status + ")");
-  return r.json.redirectURL || null;
-}
-async function start(mode) {
-  try {
-    const target = await check();
-    if (!target) return;
-    if (mode === "popup") {
-      const w = window.open(target, "_blank");
-      log(w ? "Окно открыто" : "Окно не открылось");
-    } else location.href = target;
-  } catch (e) { log("Ошибка: " + e.message); }
-}
-$("signin").onclick = () => start("page");
-$("popup").onclick = () => start("popup");
-$("signout").onclick = () => { localStorage.removeItem(KEY); location.reload(); };
-
-(async () => {
-  const q = new URLSearchParams(location.search);
-  const got = q.get("ckWebAuthToken") || q.get("ckSession");
-  if (got) {
-    localStorage.setItem(KEY, got);
-    history.replaceState(null, "", location.pathname);
-    log("Apple вернул ключ входа");
-  }
-  if (localStorage.getItem(KEY)) { try { await check(); } catch (e) { log("Ошибка: " + e.message); } }
-})();
-</script>
+<div id="app"></div>
+<div id="sheet" hidden></div>
+<div id="toast" hidden></div>
+<script src="demo.js"></script>
+<script src="cloud.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

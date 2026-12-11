@@ -30,7 +30,7 @@
 </main>
 <script>
 const TOKEN = "02344a6a7b8457d58e93bd81d76b1eba9c2952039920e48db21d5a1a938872f6";
-const BASE = "https://api.apple-cloudkit.com/database/1/iCloud.com.bordeniuc.kadr/production/private";
+const BASE = "https://api.apple-cloudkit.com/database/1/iCloud.com.bordeniuc.kadr/production";
 const KEY = "ckSession";
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
@@ -51,11 +51,11 @@ async function call(path, body) {
   return { status: r.status, json: j };
 }
 async function check() {
-  const r = await call("/users/caller");
+  const r = await call("/public/users/caller");
   if (r.status === 200) {
     $("state").textContent = "Вход выполнен";
     $("signin").hidden = $("popup").hidden = true; $("signout").hidden = false;
-    const z = await call("/zones/list");
+    const z = await call("/private/zones/list");
     log("iCloud отвечает: зон — " + ((z.json.zones || []).length) + " (код " + z.status + ")");
     return null;
   }

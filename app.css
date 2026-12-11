@@ -36,7 +36,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .row .t b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .t span { display: block; font-size: 13px; color: var(--dim); }
 .row .chev { color: var(--dim); }
-.note { white-space: pre-wrap; word-break: break-word; }
+.note { word-break: break-word; }
 .note b { white-space: pre-wrap !important; font-weight: 400 !important; }
 .del { color: var(--dim); font-size: 22px; padding: 0 6px; }
 .empty { padding: 26px 18px; text-align: center; color: var(--dim); font-size: 15px; }
@@ -56,7 +56,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .notep { color: var(--dim); font-style: italic; }
 .omitted { color: var(--dim); text-decoration: line-through; }
 .ep { font: 600 13px -apple-system, system-ui, sans-serif; color: var(--dim); }
-.rev { box-shadow: -10px 0 0 -7px var(--dim); }
+.rev { box-shadow: -14px 0 0 -11px var(--dim); }
 .now { background: var(--soft); box-shadow: 0 0 0 6px var(--soft); border-radius: 4px; }
 mark { background: var(--fg); color: var(--bg); border-radius: 3px; }
 .parts { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; scrollbar-width: none; }

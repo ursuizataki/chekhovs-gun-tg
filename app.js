@@ -1,6 +1,12 @@
 const tg = window.Telegram && Telegram.WebApp;
 const inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
 if (tg) { try { tg.ready(); tg.expand(); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch {} }
+// На телефоне — во весь экран, без шапки Telegram: остаются только его кнопки поверх приложения.
+if (inTelegram) { try {
+  const c = tg.themeParams && tg.themeParams.bg_color;
+  if (c) { tg.setHeaderColor(c); tg.setBackgroundColor(c); tg.setBottomBarColor && tg.setBottomBarColor(c); }
+  if ((tg.platform === "ios" || tg.platform === "android") && tg.isVersionAtLeast("8.0") && !tg.isFullscreen) tg.requestFullscreen();
+} catch {} }
 const RU = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "ru").toLowerCase().startsWith("ru");
 const tr = (ru, en) => RU ? ru : en;
 const DEMO = new URLSearchParams(location.search).has("demo");
@@ -238,7 +244,7 @@ const Reader = (() => {
     return x.replace(/\b(ИНТ|INT)\./g, RU ? "интерьер." : "interior.").replace(/\b(НАТ|EXT)\./g, RU ? "натура." : "exterior.");
   }
   function firstVisible() {
-    for (const d of app.querySelectorAll("#script [data-i]")) if (d.getBoundingClientRect().bottom > 70) return +d.dataset.i;
+    for (const d of app.querySelectorAll("#script [data-i]")) if (d.getBoundingClientRect().bottom > 70 + (parseFloat(getComputedStyle(app).paddingTop) || 0)) return +d.dataset.i;
     return 0;
   }
   function mark() { app.querySelectorAll(".now").forEach(d => d.classList.remove("now")); const d = el(at); if (d && speaking) { d.classList.add("now"); d.scrollIntoView({ block: "center", behavior: "smooth" }); } }
